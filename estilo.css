@@ -1,0 +1,171 @@
+:root{color-scheme:dark;--fundo:#0231CC;--fundo-2:#0127A3;--lima:#BAFC00;--branco:#FFFFFF;--texto:#FFFFFF;--texto-2:rgba(255,255,255,.78);--borda:rgba(255,255,255,.45);--baloo:"Baloo 2","Arial Rounded MT Bold",system-ui,sans-serif;--nunito:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif}
+*,*:before,*:after{box-sizing:border-box}
+html,body{margin:0;background:var(--fundo);color:var(--texto);font-family:var(--nunito)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--texto);outline-offset:3px}
+body.modo-tv{overflow:hidden;height:100vh}
+
+/* palco fixo 960x540, escalado por JS para caber na janela */
+.palco{position:absolute;left:0;top:0;width:960px;height:540px;transform-origin:0 0;overflow:hidden}
+.tv-tela{position:absolute;inset:0;animation:tv-entra .45s ease-out both}
+@keyframes tv-entra{0%{opacity:0;transform:translate(60px)}to{opacity:1;transform:none}}
+
+/* logo */
+.logo{display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1}
+.logo-nome{font-family:var(--baloo);font-weight:800;letter-spacing:.02em}
+.logo-balao{position:relative;font-family:var(--baloo);font-weight:800;background:var(--lima);color:var(--fundo)}
+.logo-balao:after{content:"";position:absolute;border-style:solid;border-color:var(--lima) transparent transparent transparent}
+.tv-logo{position:absolute;left:28px;top:22px}
+.tv-logo .logo-nome{font-size:30px}
+.tv-logo .logo-balao{font-size:17px;border-radius:12px;padding:4px 11px 2px;margin-top:3px;margin-left:18px}
+.tv-logo .logo-balao:after{left:14px;bottom:-9px;border-width:10px 7px 0 7px}
+
+/* layout central */
+.tv-centro{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:40px;padding:0 40px}
+.tv-pilha{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.tv-grande{font-family:var(--baloo);font-weight:800;font-size:52px;line-height:1.02;margin:0}
+.tv-grande em{font-style:normal;color:var(--lima)}
+.tv-medio{font-size:26px;font-weight:600;line-height:1.25;margin:0}
+.tv-pequeno{font-size:21px;color:var(--texto-2);line-height:1.3;margin:0}
+.tv-codigo{font-family:var(--baloo);font-weight:800;font-size:76px;line-height:1;color:var(--lima);letter-spacing:.05em}
+.tv-mascote{flex:none;height:300px;width:auto}
+.tv-botao{font-family:var(--baloo);font-weight:800;font-size:30px;line-height:1;background:var(--lima);color:var(--fundo);border:0;border-radius:18px;padding:18px 30px 14px}
+.tv-botao:focus{outline:5px solid var(--texto);outline-offset:5px}
+.tv-rodape{position:absolute;left:0;right:0;bottom:20px;text-align:center;font-size:20px;color:var(--texto-2);margin:0}
+.tv-rodape a{color:var(--texto);font-weight:800}
+.qr{background:#fff;padding:12px;line-height:0;flex:none;color:#0231CC;display:grid;place-items:center;font-family:var(--baloo);font-weight:800;font-size:22px;line-height:1.1;text-align:center}
+
+/* enfeites de Natal: guirlanda + neve */
+.enfeite{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.enfeite-pisca{position:absolute;left:0;top:0;width:100%;height:24px}
+.enfeite-pisca path{fill:none;stroke:rgba(255,255,255,.5);stroke-width:2}
+.enfeite-pisca circle{animation:pisca 1.6s ease-in-out infinite}
+.enfeite-pisca circle:nth-of-type(odd){animation-delay:-.8s}
+@keyframes pisca{50%{opacity:.45}}
+.enfeite-neve i{position:absolute;top:-10px;border-radius:50%;background:#fff;opacity:.75;animation:floco-a linear infinite;will-change:transform}
+.enfeite-neve i:nth-child(even){animation-name:floco-b}
+@keyframes floco-a{to{transform:translate3d(24px,560px,0)}}
+@keyframes floco-b{to{transform:translate3d(-24px,560px,0)}}
+@media (prefers-reduced-motion:reduce){.enfeite-neve{display:none}.enfeite-pisca circle{animation:none}.tv-tela{animation:none}}
+
+/* vez do cantor */
+
+.tv-canto{position:absolute;right:24px;bottom:14px;font-size:20px;font-weight:800;color:var(--texto-2);background:none;border:3px solid var(--borda);border-radius:14px;padding:6px 14px}
+.tv-canto:focus{color:var(--texto);outline:4px solid var(--texto);outline-offset:3px}
+.foto{display:block;flex:none;border-radius:50%;object-fit:cover;box-shadow:0 0 0 4px var(--lima);background:var(--fundo-2)}
+.foto-sem{display:grid;place-items:center;background:var(--lima);color:var(--fundo);font-family:var(--baloo);font-weight:800;line-height:1}
+.tv-foto{box-shadow:0 0 0 5px var(--lima),0 6px 24px #00000080}
+.tv-intervalo{position:absolute;inset:0;display:flex;align-items:center;gap:32px;padding:0 32px 0 48px}
+.tv-chamada{flex:1;display:flex;flex-direction:column;gap:14px}
+.tv-vez-linha{display:flex;align-items:center;gap:20px;min-width:0}
+.tv-vez{font-family:var(--baloo);font-weight:800;font-size:54px;line-height:1.02;margin:0}
+.tv-vez.com-foto{font-size:40px;min-width:0}
+.tv-vez em{font-style:normal;color:var(--lima);animation:tv-vez-brilho 1.6s ease-in-out infinite}
+.tv-vez .junto{white-space:nowrap}
+@keyframes tv-vez-brilho{0%,to{text-shadow:0 0 6px rgba(186,252,0,.35),0 0 14px rgba(186,252,0,.2)}50%{text-shadow:0 0 12px rgba(186,252,0,.9),0 0 28px rgba(186,252,0,.6),0 0 48px rgba(186,252,0,.35)}}
+.tv-musica{font-size:28px;font-weight:800;line-height:1.2;margin:0}
+.tv-musica span{display:block;font-size:22px;font-weight:600;color:var(--texto-2)}
+.tv-contagem{display:flex;align-items:center;gap:16px;margin-top:6px}
+.tv-contagem-num{font-family:var(--baloo);font-weight:800;font-size:64px;line-height:1;color:var(--lima);min-width:80px;font-variant-numeric:tabular-nums}
+.tv-contagem-barra{flex:1;height:12px;background:var(--fundo-2);border-radius:999px;overflow:hidden}
+.tv-contagem-barra i{display:block;height:100%;background:var(--lima);border-radius:999px;transition:width .25s linear}
+.tv-entrada{display:flex;flex-direction:column;align-items:center;gap:10px}
+.tv-entrada-rot{font-size:20px;color:var(--texto-2)}
+.tv-entrada-par{display:flex;align-items:flex-end;gap:4px}
+.tv-mascote-entrada{height:200px;width:auto;flex:none}
+
+/* palco: vídeo + coluna + faixa */
+.tv-video{position:absolute;left:0;top:0;width:832px;height:468px;background:#000;overflow:hidden}
+.tv-video-cena{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:radial-gradient(ellipse at 50% 40%,#2a55e6,#011d80 70%)}
+.eq{display:flex;align-items:flex-end;gap:10px;height:120px}
+.eq i{width:18px;height:20%;border-radius:6px;background:var(--lima);opacity:.5}
+.tocando .eq i{opacity:1;animation:eq 1s ease-in-out infinite}
+.tocando .eq i:nth-child(3n){animation-duration:.7s}.tocando .eq i:nth-child(3n+1){animation-duration:1.3s;animation-delay:-.4s}
+@keyframes eq{50%{height:100%}}
+.tv-letra{font-family:var(--baloo);font-weight:800;font-size:36px;text-align:center;margin:0;padding:0 40px;text-wrap:balance}
+.tv-progresso{position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--fundo-2)}
+.tv-progresso i{display:block;height:100%;width:0;background:var(--lima);transition:width 1s linear}
+.tv-coluna{position:absolute;left:832px;top:0;width:128px;height:468px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:14px;padding:16px 10px;text-align:center}
+.tv-coluna .qr{padding:6px}
+.tv-coluna-convite{font-family:var(--baloo);font-weight:800;font-size:22px;line-height:1.05;color:var(--lima);margin-top:8px;text-wrap:balance}
+.tv-proximos{display:flex;flex-direction:column;gap:10px;width:100%;border-top:2px solid var(--borda);padding-top:12px}
+.tv-coluna-rot{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--lima);line-height:1.2}
+.tv-prox{font-family:var(--baloo);font-weight:800;font-size:26px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tv-prox-depois{font-size:21px;color:var(--texto);opacity:.78}
+.tv-faixa{position:absolute;left:0;right:0;bottom:0;height:72px;margin:0;padding:0 28px;display:flex;align-items:center;gap:12px;font-size:30px;font-weight:800;white-space:nowrap;overflow:hidden}
+.tv-faixa em{font-style:normal;font-family:var(--baloo);color:var(--lima)}
+.tv-faixa .mut{color:var(--texto-2);font-weight:600}
+.tv-botao-faixa{font-size:24px;padding:10px 18px 7px;border-radius:14px;flex:none}
+@media (prefers-reduced-motion:reduce){.tocando .eq i{animation:none;height:60%}}
+
+/* nota */
+.confete{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.confete i{position:absolute;top:-24px;width:12px;height:18px;border-radius:3px;animation:confete-cai 2.6s ease-in forwards}
+@keyframes confete-cai{to{transform:translateY(600px) rotate(540deg)}}
+.tv-nota-quem{font-family:var(--baloo);font-weight:800;font-size:46px;line-height:1.05}
+.tv-nota-quem em{font-style:normal;color:var(--lima)}
+.tv-nota-num{font-family:var(--baloo);font-weight:800;font-size:150px;line-height:.9;color:var(--lima);font-variant-numeric:tabular-nums}
+.tv-nota-frase{font-size:28px;font-weight:800;margin:10px 0 0;max-width:520px}
+.tv-revela .tv-nota-num{transform-origin:left center;animation:tv-nota-pula .45s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes tv-nota-pula{0%{transform:scale(1.7);opacity:0}to{transform:none;opacity:1}}
+.tv-revela .tv-nota-heroi{animation:tv-heroi-pula .6s ease-out both}
+@keyframes tv-heroi-pula{0%,to{transform:none}40%{transform:translateY(-30px) rotate(-4deg)}}
+.tv-revela .tv-nota-frase{animation:tv-frase-entra .4s ease-out .5s both}
+@keyframes tv-frase-entra{0%{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.tv-treme{animation:tv-treme .12s linear infinite alternate}
+@keyframes tv-treme{0%{transform:translate(-3px)}to{transform:translate(3px)}}
+.tv-tambor{font-size:70px;line-height:1;animation:tv-tambor .16s ease-in-out infinite alternate}
+@keyframes tv-tambor{0%{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
+.tv-sacola-texto{position:absolute;left:48px;top:96px;display:flex;flex-direction:column;gap:14px}
+.tv-sacola-emojis{font-size:44px;letter-spacing:6px}
+.tv-sacola-conta{font-size:26px;font-weight:800;color:var(--texto-2);font-variant-numeric:tabular-nums}
+.tv-sacola-conta b{color:var(--texto)}
+.tv-sacola-heroi{position:absolute;left:405px;top:160px;transform-origin:40% 100%;height:300px}
+.tv-termo{position:absolute;left:760px;top:50px;width:150px;height:440px}
+.tv-termo-tubo{position:absolute;left:30px;top:0;width:56px;height:380px;border:4px solid var(--borda);border-radius:30px;background:var(--fundo-2);overflow:hidden}
+.tv-termo-tubo i{position:absolute;left:0;right:0;bottom:0;background:var(--lima);transition:height .1s linear}
+.tv-termo-bulbo{position:absolute;left:18px;top:360px;width:80px;height:80px;border-radius:50%;background:var(--lima);border:4px solid var(--borda)}
+.tv-termo-marca{position:absolute;left:96px;font-size:20px;font-weight:800;color:var(--texto-2);transform:translateY(-50%);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.confete{display:none}.tv-treme,.tv-tambor,.tv-revela .tv-nota-num,.tv-revela .tv-nota-heroi,.tv-revela .tv-nota-frase{animation:none}}
+
+/* pódio */
+.tv-podio{position:absolute;inset:0 0 72px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:0 40px}
+.tv-podio-titulo{font-size:42px;text-align:center}
+.tv-degraus{display:flex;align-items:flex-end;gap:18px}
+.tv-degrau{width:210px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.tv-degrau-foto{position:relative;display:block}
+.tv-foto-coroa{position:absolute;left:50%;top:-24px;transform:translate(-50%);font-size:30px;line-height:1;z-index:1}
+.tv-mascote-podio{height:110px;width:auto;margin-bottom:-4px}
+.tv-degrau-nome{font-family:var(--baloo);font-weight:800;font-size:30px;line-height:1;text-align:center;overflow-wrap:anywhere}
+.tv-degrau-nota{font-size:20px;font-weight:800;color:var(--texto-2)}
+.tv-degrau-bloco{width:100%;border-radius:14px 14px 0 0;display:grid;place-items:center;font-family:var(--baloo);font-weight:800;font-size:48px;color:var(--fundo)}
+.tv-degrau-1 .tv-degrau-bloco{height:170px;background:var(--lima)}
+.tv-degrau-2 .tv-degrau-bloco{height:120px;background:var(--texto)}
+.tv-degrau-3 .tv-degrau-bloco{height:90px;background:rgba(255,255,255,.6)}
+.tv-degrau-1{animation:tv-heroi-pula .6s ease-out both}
+
+/* pódio: ajuste de altura (cabe em 540 - 72 da faixa) */
+.tv-podio{justify-content:flex-end;padding-bottom:0;gap:10px;inset:0 0 72px 0}
+.tv-podio-titulo{font-size:36px;margin-top:34px}
+.tv-mascote-podio{height:72px}
+.tv-degrau-1 .tv-degrau-bloco{height:120px}
+.tv-degrau-2 .tv-degrau-bloco{height:84px}
+.tv-degrau-3 .tv-degrau-bloco{height:60px}
+.tv-degrau-bloco{font-size:40px}
+.tv-degrau-nome{font-size:26px}
+.tv-podio ~ .tv-faixa{padding-right:200px}
+.tv-podio ~ .tv-faixa{font-size:24px}
+
+/* link do celular + emojis voando */
+.qr-link{flex-direction:column;gap:6px;text-align:center;padding:18px;line-height:1.15}
+.qr-link{display:flex;align-items:center;justify-content:center}
+.qr-link span{font-family:var(--nunito);font-size:20px;font-weight:600;color:#0231CC}
+.qr-link b{font-family:var(--baloo);font-size:26px;overflow-wrap:anywhere}
+.qr-link b.grande{font-size:64px;letter-spacing:.08em;line-height:1}
+.voa{position:absolute;bottom:20px;font-size:44px;line-height:1;pointer-events:none;animation:voa 1.8s ease-out both}
+@keyframes voa{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(-380px) scale(1.2);opacity:0}}
+
+/* QR de verdade */
+.qr img{width:100%;height:100%;image-rendering:pixelated;display:block}
+.qr{display:block;line-height:0}
+.tv-pequeno b{color:var(--texto)}

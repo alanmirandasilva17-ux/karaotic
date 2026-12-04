@@ -1,0 +1,180 @@
+// KaraoTIC · controle de celular: entra na festa, escolhe música, reage durante a vez dos outros.
+(function () {
+  const app = document.getElementById('app');
+  const CATALOGO = [
+    ['Evidências', 'Chitãozinho & Xororó'], ['Wonderwall', 'Oasis'], ['Dancing Queen', 'ABBA'],
+    ['Tempo Perdido', 'Legião Urbana'], ['Garota de Ipanema', 'Tom Jobim'], ['Bohemian Rhapsody', 'Queen'],
+    ['Faz Parte do Meu Show', 'Cazuza'], ['Girls Just Want to Have Fun', 'Cyndi Lauper'],
+    ['Sozinho', 'Caetano Veloso'], ['Medo Bobo', 'Maiara & Maraisa'], ['Shallow', 'Lady Gaga'],
+    ['Asa Branca', 'Luiz Gonzaga'],
+  ].map(([titulo, artista]) => ({ titulo, artista }));
+  const REACOES = [
+    ['🙉', 'Ai, meus ouvidos'], ['😂', 'Muito bom (de rir)'], ['🙂', 'Gostei'], ['👏', 'Aplausos'], ['❤️', 'Amei'],
+  ];
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  const params = new URLSearchParams(location.search);
+  let sala = (params.get('sala') || localStorage.getItem('kq-sala') || '').toUpperCase();
+  let apelido = localStorage.getItem('kq-apelido') || '';
+  let st = { pessoas: [], fila: [], atual: null, fase: 'espera', nota: null };
+  let aba = 'cantar', busca = '', aviso = '';
+
+  const cab = () => `<header class="cel-cab"><div class="logo"><span class="logo-nome">KaraoTIC</span><span class="logo-balao">Bora cantar!</span></div>
+    <span class="cel-festa">${sala ? 'Festa ' + esc(sala) : ''}</span></header>`;
+
+  // ---------- conexão direta com a TV (PeerJS) ----------
+  const PREFIXO = 'karaotic-';
+  let peer = null, conn = null, seq = 0, religando = false;
+  const pendentes = new Map();
+  function ligar(codigo) {
+    return new Promise((ok, falha) => {
+      if (typeof Peer !== 'function') return falha({ codigo: 'sem-conexao' });
+      if (peer) peer.destroy();
+      const p = new Peer();
+      peer = p;
+      let feito = false;
+      const fim = (f, v) => { if (!feito) { feito = true; clearTimeout(limite); f(v); } };
+      const limite = setTimeout(() => fim(falha, { codigo: 'sem-conexao' }), 15000);
+      p.on('open', () => {
+        const c = p.connect(PREFIXO + codigo, { reliable: true });
+        c.on('open', () => { conn = c; fim(ok); });
+        c.on('data', receber);
+        c.on('close', () => { if (conn === c) caiu(); });
+      });
+      p.on('error', e => {
+        if (!feito) fim(falha, { codigo: e.type === 'peer-unavailable' ? 'sala-nao-existe' : 'sem-conexao' });
+        else if (e.type === 'peer-unavailable' || e.type === 'network') caiu();
+      });
+    });
+  }
+  function receber(m) {
+    if (!m || typeof m !== 'object') return;
+    if (m.tipo === 'estado') { st = m; desenhar(); }
+    else if (m.tipo === 'resposta' && pendentes.has(m.id)) {
+      const { ok, falha } = pendentes.get(m.id); pendentes.delete(m.id);
+      m.ok ? ok(m) : falha({ codigo: m.erro || 'falha' });
+    }
+  }
+  function pedir(tipo, dados) {
+    return new Promise((ok, falha) => {
+      if (!conn || !conn.open) return falha({ codigo: 'sem-conexao' });
+      const id = ++seq;
+      pendentes.set(id, { ok, falha });
+      conn.send({ tipo, id, ...dados });
+      setTimeout(() => { if (pendentes.has(id)) { pendentes.delete(id); falha({ codigo: 'sem-conexao' }); } }, 8000);
+    });
+  }
+  // conexão caiu (TV recarregou, Wi-Fi oscilou...): tenta voltar sozinho
+  function caiu() {
+    conn = null;
+    if (religando) return;
+    religando = true;
+    aviso = 'Conexão com a TV caiu. Reconectando…'; desenhar(true);
+    const tentar = n => ligar(sala).then(() => pedir('entrar', { apelido }))
+      .then(() => { religando = false; aviso = ''; desenhar(true); })
+      .catch(e => {
+        if (e.codigo === 'sala-nao-existe' && n >= 3) { religando = false; aviso = ''; telaEntrar('A festa acabou ou a TV foi recarregada. Use o novo código da TV.'); return; }
+        setTimeout(() => tentar(n + 1), 3000);
+      });
+    tentar(0);
+  }
+  const MSG = { 'sala-nao-existe': 'Não achei essa festa. Confere o código na TV.', 'apelido-curto': 'Apelido com pelo menos 2 letras.', 'ja-na-fila': 'Essa música já está na fila.', falha: 'Algo deu errado. Tenta de novo.', 'sem-conexao': 'Não consegui falar com a TV. Ela está ligada nessa festa?' };
+
+  // ---------- entrada ----------
+  function telaEntrar(erro = '') {
+    app.innerHTML = `${cab()}
+      <h1>Bora <em>cantar</em>?</h1>
+      <p>Digite o código que aparece na TV e escolha um apelido.</p>
+      <form id="f" class="campo" style="gap:14px" autocomplete="off">
+        <div class="campo"><label for="c">Código da festa</label><input id="c" class="codigo-in" maxlength="4" value="${esc(sala)}" inputmode="text" autocapitalize="characters"></div>
+        <div class="campo"><label for="a">Seu apelido</label><input id="a" maxlength="14" value="${esc(apelido)}"></div>
+        <p class="erro" role="alert">${esc(erro)}</p>
+        <button class="botao" type="submit">Entrar na festa</button>
+      </form>`;
+    const f = document.getElementById('f');
+    (sala ? document.getElementById('a') : document.getElementById('c')).focus();
+    f.addEventListener('submit', async e => {
+      e.preventDefault();
+      sala = document.getElementById('c').value.trim().toUpperCase();
+      apelido = document.getElementById('a').value.trim();
+      try {
+        await ligar(sala);
+        await pedir('entrar', { apelido });
+        localStorage.setItem('kq-sala', sala); localStorage.setItem('kq-apelido', apelido);
+        telaFesta();
+      } catch (er) { telaEntrar(MSG[er.codigo] || MSG.falha); }
+    });
+  }
+
+  // ---------- tempo real ----------
+
+  // ---------- tela da festa ----------
+  const cantandoAgora = () => st.atual !== null && st.fila[st.atual] && st.fase !== 'espera' ? st.fila[st.atual] : null;
+  function telaFesta() { desenhar(true); }
+  function desenhar(forcar) {
+    if (!sala || !apelido) return;
+    // não recria a tela enquanto a pessoa digita na busca
+    if (!forcar && document.activeElement && document.activeElement.id === 'busca') { atualizarListas(); return; }
+    const agora = cantandoAgora();
+    const euCanto = agora && agora.apelido === apelido;
+    const faseTxt = { vez: 'vai começar', palco: 'preparando', cantando: 'cantando', nota: 'nota' }[st.fase];
+    app.innerHTML = `${cab()}
+      ${agora ? `<div class="agora"><small>${euCanto ? 'É a sua vez!' : 'No palco agora'}${faseTxt ? ' · ' + faseTxt : ''}</small><br><b>${esc(agora.apelido)}</b> · ${esc(agora.titulo)}${st.fase === 'nota' && st.nota !== null ? ` <b style="color:var(--lima)">· nota ${Math.round(st.nota * 10)}</b>` : ''}</div>` : ''}
+      <nav class="abas" role="tablist">
+        ${[['cantar', 'Cantar'], ['fila', 'Fila'], ['reagir', 'Reagir']].map(([k, n]) => `<button class="aba" role="tab" data-aba="${k}" aria-selected="${aba === k}">${n}</button>`).join('')}
+      </nav>
+      <section id="conteudo"></section>
+      ${aviso ? `<div class="aviso" role="status">${esc(aviso)}</div>` : ''}`;
+    app.querySelectorAll('.aba').forEach(b => b.addEventListener('click', () => { aba = b.dataset.aba; desenhar(true); }));
+    renderAba();
+  }
+  function atualizarListas() { if (aba === 'cantar') renderLista(); else if (aba === 'fila') renderAba(); }
+
+  function renderAba() {
+    const c = document.getElementById('conteudo');
+    if (aba === 'cantar') {
+      c.innerHTML = `<div class="busca"><input id="busca" type="search" placeholder="Buscar música ou artista" value="${esc(busca)}"></div><ul class="lista" id="lista" style="margin-top:8px"></ul>`;
+      const bi = document.getElementById('busca');
+      bi.addEventListener('input', () => { busca = bi.value; renderLista(); });
+      renderLista();
+    } else if (aba === 'fila') {
+      const prox = st.fila.map((m, i) => ({ ...m, i })).filter(m => st.atual === null || m.i >= (st.fase === 'nota' ? st.atual + 1 : st.atual));
+      c.innerHTML = prox.length
+        ? `<ul class="lista">${prox.map((m, n) => `<li class="musica"><span class="pos">${n + 1}</span><span class="musica-texto"><b>${esc(m.apelido)}${m.apelido === apelido ? ' (você)' : ''}</b><small>${esc(m.titulo)} · ${esc(m.artista)}</small></span></li>`).join('')}</ul>`
+        : `<p class="vazio">Fila vazia. Escolhe uma música na aba <b>Cantar</b> 🎤</p>`;
+    } else {
+      const agora = cantandoAgora();
+      const ativo = agora && st.fase === 'cantando' && agora.apelido !== apelido;
+      c.innerHTML = `<p style="margin-bottom:10px">${ativo ? `Reaja à música de <b>${esc(agora.apelido)}</b>! A nota vem de vocês.` : agora && agora.apelido === apelido && st.fase === 'cantando' ? 'Você está cantando — a plateia reage!' : 'As reações valem enquanto alguém está cantando.'}</p>
+        <div class="reacao-cartoes">${REACOES.map(([e, n]) => `<button class="reacao-cartao" data-e="${e}" ${ativo ? '' : 'disabled'}><span class="reacao-emoji">${e}</span><small>${n}</small></button>`).join('')}</div>`;
+      c.querySelectorAll('.reacao-cartao').forEach(b => b.addEventListener('click', () => {
+        if (conn && conn.open) conn.send({ tipo: 'reacao', emoji: b.dataset.e });
+        if (navigator.vibrate) navigator.vibrate(20);
+      }));
+    }
+  }
+  function renderLista() {
+    const l = document.getElementById('lista');
+    if (!l) return;
+    const q = busca.trim().toLowerCase();
+    const itens = CATALOGO.filter(m => !q || (m.titulo + ' ' + m.artista).toLowerCase().includes(q));
+    const naFila = m => st.fila.some((f, i) => f.apelido === apelido && f.titulo === m.titulo && (st.atual === null || i >= st.atual));
+    l.innerHTML = itens.length ? itens.map((m, i) => `<li class="musica"><span class="musica-texto"><b>${esc(m.titulo)}</b><small>${esc(m.artista)}</small></span>
+      <button class="quero" data-i="${CATALOGO.indexOf(m)}" ${naFila(m) ? 'disabled' : ''}>${naFila(m) ? 'Na fila' : 'Quero!'}</button></li>`).join('')
+      : `<li class="vazio">Nada encontrado para “${esc(busca)}”.</li>`;
+    l.querySelectorAll('.quero').forEach(b => b.addEventListener('click', async () => {
+      const m = CATALOGO[+b.dataset.i];
+      try { await pedir('fila', { apelido, titulo: m.titulo, artista: m.artista }); aviso = `“${m.titulo}” entrou na fila!`; }
+      catch (er) { aviso = MSG[er.codigo] || MSG.falha; }
+      setTimeout(() => { aviso = ''; if (!document.activeElement || document.activeElement.id !== 'busca') desenhar(true); }, 2500);
+      desenhar(true);
+    }));
+  }
+
+  // ---------- início ----------
+  if (sala && apelido) {
+    app.innerHTML = `${cab()}<p>Conectando na TV…</p>`;
+    ligar(sala).then(() => pedir('entrar', { apelido })).then(() => telaFesta())
+      .catch(e => { if (!params.get('sala')) { localStorage.removeItem('kq-sala'); sala = ''; } telaEntrar(MSG[e.codigo] || ''); });
+  } else telaEntrar();
+})();
