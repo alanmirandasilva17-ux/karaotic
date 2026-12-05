@@ -33,7 +33,7 @@ Abra `http://localhost:8765/`.
 
 ## Limitações
 
-- O catálogo tem 185 músicas fixas em `celular.js`, com vídeos do canal [Karaokê Melhor Do Brasil](https://www.youtube.com/@KaraokeMelhorDoBrasil). Músicas novas do canal precisam ser acrescentadas à mão.
+- O catálogo tem 229 músicas fixas em `celular.js`, com vídeos do canal [Karaokê Melhor Do Brasil](https://www.youtube.com/@KaraokeMelhorDoBrasil). Músicas novas do canal precisam ser acrescentadas à mão.
 - Os vídeos precisam de internet na TV.
 - Recarregar a TV encerra a festa (novo código).
 - Em algumas redes móveis restritivas a conexão direta pode falhar (não há servidor TURN).
