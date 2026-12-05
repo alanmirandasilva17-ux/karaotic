@@ -1,13 +1,15 @@
 // KaraoTIC · controle de celular: entra na festa, escolhe música, reage durante a vez dos outros.
 (function () {
   const app = document.getElementById('app');
+  // video: código do vídeo no YouTube (11 caracteres, o final da URL: youtube.com/watch?v=CÓDIGO) ou null.
+  // Com null, a música entra na fila e o palco fica simulado (sem vídeo).
   const CATALOGO = [
-    ['Evidências', 'Chitãozinho & Xororó'], ['Wonderwall', 'Oasis'], ['Dancing Queen', 'ABBA'],
-    ['Tempo Perdido', 'Legião Urbana'], ['Garota de Ipanema', 'Tom Jobim'], ['Bohemian Rhapsody', 'Queen'],
-    ['Faz Parte do Meu Show', 'Cazuza'], ['Girls Just Want to Have Fun', 'Cyndi Lauper'],
-    ['Sozinho', 'Caetano Veloso'], ['Medo Bobo', 'Maiara & Maraisa'], ['Shallow', 'Lady Gaga'],
-    ['Asa Branca', 'Luiz Gonzaga'],
-  ].map(([titulo, artista]) => ({ titulo, artista }));
+    ['Evidências', 'Chitãozinho & Xororó', null], ['Wonderwall', 'Oasis', null], ['Dancing Queen', 'ABBA', null],
+    ['Tempo Perdido', 'Legião Urbana', null], ['Garota de Ipanema', 'Tom Jobim', null], ['Bohemian Rhapsody', 'Queen', null],
+    ['Faz Parte do Meu Show', 'Cazuza', null], ['Girls Just Want to Have Fun', 'Cyndi Lauper', null],
+    ['Sozinho', 'Caetano Veloso', null], ['Medo Bobo', 'Maiara & Maraisa', null], ['Shallow', 'Lady Gaga', null],
+    ['Asa Branca', 'Luiz Gonzaga', null],
+  ].map(([titulo, artista, video]) => ({ titulo, artista, video }));
   const REACOES = [
     ['🙉', 'Ai, meus ouvidos'], ['😂', 'Muito bom (de rir)'], ['🙂', 'Gostei'], ['👏', 'Aplausos'], ['❤️', 'Amei'],
   ];
@@ -164,7 +166,7 @@
       : `<li class="vazio">Nada encontrado para “${esc(busca)}”.</li>`;
     l.querySelectorAll('.quero').forEach(b => b.addEventListener('click', async () => {
       const m = CATALOGO[+b.dataset.i];
-      try { await pedir('fila', { apelido, titulo: m.titulo, artista: m.artista }); aviso = `“${m.titulo}” entrou na fila!`; }
+      try { await pedir('fila', { apelido, titulo: m.titulo, artista: m.artista, video: m.video }); aviso = `“${m.titulo}” entrou na fila!`; }
       catch (er) { aviso = MSG[er.codigo] || MSG.falha; }
       setTimeout(() => { aviso = ''; if (!document.activeElement || document.activeElement.id !== 'busca') desenhar(true); }, 2500);
       desenhar(true);

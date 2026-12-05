@@ -149,7 +149,8 @@
       if (!apelido || !titulo) return responder(false, { erro: 'dados-invalidos' });
       const desde = palcoEstado.atual ?? proximo;
       if (FILA.some((f, i) => i >= desde && f.apelido === apelido && f.titulo === titulo)) return responder(false, { erro: 'ja-na-fila' });
-      FILA.push({ apelido, titulo, artista });
+      const video = typeof m.video === 'string' && /^[A-Za-z0-9_-]{11}$/.test(m.video) ? m.video : null;   // código do YouTube
+      FILA.push({ apelido, titulo, artista, video });
       responder(true, { posicao: FILA.length - 1 });
     } else return;
     emitirEstado();
@@ -289,6 +290,7 @@
       postPalco(i, 'cantando');
       mostrar(telaPalco(c, i, true));
       document.getElementById('video').classList.add('tocando');
+      if (c.video) { tocarVideo(c, sala, i); return; }   // com vídeo, o fim vem do player
       const DUR = 20; let t = 0;
       timer = setInterval(() => {
         t += 1;
@@ -297,6 +299,58 @@
         if (t >= DUR) { const r = online ? resultado(c.apelido) : sorteio(c.apelido); reacoesAtual = null; fimDaNota(sala, i, r); }   // acabou: nota
       }, 1000);
     });
+  }
+
+  // ---- vídeo do YouTube (player sem cookies, sem a biblioteca do YouTube) ----
+  // O player avisa por postMessage: estado 1 = tocando, 0 = acabou, onError = não pode tocar.
+  const YT = 'https://www.youtube-nocookie.com';
+  let videoAtivo = null;
+  function ouvirVideo(e) {
+    const v = videoAtivo;
+    if (!v || e.source !== v.frame.contentWindow || e.origin !== YT) return;
+    let d = e.data;
+    if (typeof d === 'string') { try { d = JSON.parse(d); } catch { return; } }
+    if (!d || typeof d !== 'object') return;
+    if (d.event === 'onError') return v.falhou();
+    const estado = d.event === 'onStateChange' ? d.info : d.info && d.info.playerState;
+    if (estado === 1) clearTimeout(v.vigia);
+    if (estado === 0) v.terminou();
+  }
+  window.addEventListener('message', ouvirVideo);
+
+  function tocarVideo(c, sala, i) {
+    const area = document.getElementById('video');
+    const frame = document.createElement('iframe');
+    const origem = location.protocol.startsWith('http') ? '&origin=' + encodeURIComponent(location.origin) : '';
+    frame.src = `${YT}/embed/${c.video}?autoplay=1&rel=0&playsinline=1&enablejsapi=1${origem}`;
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture';
+    frame.title = `${c.titulo} · ${c.artista}`;
+    frame.addEventListener('load', () => frame.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), YT));
+    const v = { frame, vigia: null, falhou: null, terminou: null };
+    v.falhou = () => acabaVideo(v, sala, i, c, false);
+    v.terminou = () => acabaVideo(v, sala, i, c, true);
+    v.vigia = setTimeout(v.falhou, 20000);   // não começou a tocar em 20 s: pula
+    videoAtivo = v;
+    area.classList.add('com-video');
+    area.appendChild(frame);
+  }
+
+  function acabaVideo(v, sala, i, c, ok) {
+    if (videoAtivo !== v) return;
+    videoAtivo = null; clearTimeout(v.vigia); v.frame.remove();
+    if (ok) {
+      const r = online ? resultado(c.apelido) : sorteio(c.apelido);
+      reacoesAtual = null;
+      fimDaNota(sala, i, r);
+      return;
+    }
+    // o vídeo não pôde tocar (bloqueado para incorporar, sem rede...): pula para a próxima
+    mostrar(`<section class="tv-tela tv-revela"><div class="tv-centro"><div class="tv-pilha">
+        <div class="tv-nota-quem"><em>${c.apelido}</em>, esse vídeo não pôde tocar aqui</div>
+        <p class="tv-nota-frase">Vamos para a próxima música 🎶</p></div></div></section>`);
+    postPalco(i, 'nota', null);
+    proximo = i + 1;
+    timer = setTimeout(() => (FILA[i + 1] ? vez(sala, i + 1) : podio(sala)), 4000);
   }
 
   // ---- nota: sacola de emojis -> suspense (roleta) -> revelação ----
