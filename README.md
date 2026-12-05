@@ -11,6 +11,18 @@ Site 100% estático. A TV guarda o estado da festa (pessoas, fila, nota) e os ce
 
 Se a TV ficar sem conexão, ela entra em modo local e o botão **OK · Simular festa** coloca cantores de exemplo na fila.
 
+## Vídeos das músicas (YouTube)
+
+O catálogo fica no início de `celular.js`. Cada música tem título, artista e o código do vídeo no YouTube:
+
+```js
+['Evidências', 'Chitãozinho & Xororó', 'CODIGO11CHR'],
+```
+
+O código é o trecho depois de `v=` na URL (`youtube.com/watch?v=CODIGO11CHR`) ou depois de `youtu.be/`, sempre com 11 caracteres. Com `null`, a música toca no palco simulado.
+
+A TV usa o player sem cookies (`youtube-nocookie.com`), começa o vídeo no **OK · Começar a música** e vai para a nota quando o vídeo acaba. Se o dono do vídeo não permite incorporar em outros sites, ou se o vídeo não começa em 20 s, a TV avisa e passa para a próxima música. Prefira versões de karaokê ou clipes do canal oficial do artista, e confira se o vídeo abre fora do YouTube.
+
 ## Rodar localmente
 
 ```powershell
@@ -21,7 +33,8 @@ Abra `http://localhost:8765/`.
 
 ## Limitações
 
-- Vídeo das músicas é simulado (sem YouTube) e o catálogo tem 12 músicas fixas em `celular.js`.
+- O catálogo tem 12 músicas fixas em `celular.js`, ainda sem códigos de vídeo.
+- Os vídeos precisam de internet na TV.
 - Recarregar a TV encerra a festa (novo código).
 - Em algumas redes móveis restritivas a conexão direta pode falhar (não há servidor TURN).
 

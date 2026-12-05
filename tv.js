@@ -325,7 +325,8 @@
     frame.src = `${YT}/embed/${c.video}?autoplay=1&rel=0&playsinline=1&enablejsapi=1${origem}`;
     frame.allow = 'autoplay; encrypted-media; picture-in-picture';
     frame.title = `${c.titulo} · ${c.artista}`;
-    frame.addEventListener('load', () => frame.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), YT));
+    // sem id e channel o player não manda eventos
+    frame.addEventListener('load', () => frame.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), YT));
     const v = { frame, vigia: null, falhou: null, terminou: null };
     v.falhou = () => acabaVideo(v, sala, i, c, false);
     v.terminou = () => acabaVideo(v, sala, i, c, true);
