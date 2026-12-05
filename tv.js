@@ -145,10 +145,10 @@
       if (!pessoas.includes(apelido)) pessoas.push(apelido);
       responder(true, { apelido });
     } else if (m.tipo === 'fila') {
-      const apelido = limpa(m.apelido, 14), titulo = limpa(m.titulo, 60), artista = limpa(m.artista, 60);
+      const apelido = limpa(m.apelido, 14), titulo = limpa(m.titulo, 90), artista = limpa(m.artista, 90);
       if (!apelido || !titulo) return responder(false, { erro: 'dados-invalidos' });
       const desde = palcoEstado.atual ?? proximo;
-      if (FILA.some((f, i) => i >= desde && f.apelido === apelido && f.titulo === titulo)) return responder(false, { erro: 'ja-na-fila' });
+      if (FILA.some((f, i) => i >= desde && f.apelido === apelido && f.titulo === titulo && f.artista === artista)) return responder(false, { erro: 'ja-na-fila' });
       const video = typeof m.video === 'string' && /^[A-Za-z0-9_-]{11}$/.test(m.video) ? m.video : null;   // código do YouTube
       FILA.push({ apelido, titulo, artista, video });
       responder(true, { posicao: FILA.length - 1 });
@@ -232,9 +232,9 @@
   }
 
   const DEMO = [
-    { apelido: 'Duda', titulo: 'Evidências', artista: 'Chitãozinho & Xororó' },
-    { apelido: 'Beto', titulo: 'Wonderwall', artista: 'Oasis' },
-    { apelido: 'Lia', titulo: 'Dancing Queen', artista: 'ABBA' },
+    { apelido: 'Duda', titulo: 'Evidências', artista: 'Chitãozinho e Xororó', video: 'mGeOoNAK8pc' },
+    { apelido: 'Beto', titulo: 'Boate Azul', artista: 'Bruno e Marrone', video: 'gcDkxXrWm9Y' },
+    { apelido: 'Lia', titulo: 'Pé Na Areia', artista: 'Thiaguinho', video: '4NrILrI27h8' },
   ];
   let timer = null;
   function vez(sala, i) {
