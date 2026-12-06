@@ -13,10 +13,11 @@ Se a TV ficar sem conexão, ela entra em modo local e o botão **OK · Simular f
 
 ## Vídeos das músicas (YouTube)
 
-O catálogo fica no início de `celular.js`. Cada música tem título, artista e o código do vídeo no YouTube:
+O catálogo fica em `catalogo.js`. Cada música tem título, artista, o código do vídeo no YouTube e, nas internacionais, um `1` no fim:
 
 ```js
-['Evidências', 'Chitãozinho & Xororó', 'CODIGO11CHR'],
+["Evidências", "Chitãozinho e Xororó", "CODIGO11CHR"],
+["Piano Man", "Billy Joel", "CODIGO11CHR", 1],
 ```
 
 O código é o trecho depois de `v=` na URL (`youtube.com/watch?v=CODIGO11CHR`) ou depois de `youtu.be/`, sempre com 11 caracteres. Com `null`, a música toca no palco simulado.
@@ -33,7 +34,9 @@ Abra `http://localhost:8765/`.
 
 ## Limitações
 
-- O catálogo tem 229 músicas fixas em `celular.js`, com vídeos do canal [Karaokê Melhor Do Brasil](https://www.youtube.com/@KaraokeMelhorDoBrasil). Músicas novas do canal precisam ser acrescentadas à mão.
+- O catálogo tem 1.211 músicas fixas em `catalogo.js`, sem repetidas, com vídeos dos canais [Karaokê Melhor Do Brasil](https://www.youtube.com/@KaraokeMelhorDoBrasil), [Singer! Karaokê](https://www.youtube.com/@singerkaraoke), [RapOke](https://www.youtube.com/@RapOke) e [Sing King](https://www.youtube.com/@singkingkaraoke). Músicas novas dos canais precisam ser acrescentadas à mão.
+- O Sing King não deixa a maioria dos vídeos tocar fora do YouTube. Por isso só entraram 48 músicas dele.
+- No celular, a lista mostra no máximo 50 músicas por vez. Para achar uma música, use a busca.
 - Os vídeos precisam de internet na TV.
 - Recarregar a TV encerra a festa (novo código).
 - Em algumas redes móveis restritivas a conexão direta pode falhar (não há servidor TURN).

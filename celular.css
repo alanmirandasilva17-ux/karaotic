@@ -20,6 +20,10 @@ body.modo-celular{font-size:17px;line-height:1.45;height:auto;overflow:auto}
 .abas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .aba{font-family:var(--baloo);font-weight:800;font-size:17px;min-height:44px;padding:8px 6px 4px;border-radius:12px;background:none;border:2px solid var(--borda);color:var(--texto-2)}
 .aba[aria-selected=true]{background:#BAFC0024;border-color:var(--lima);color:var(--texto)}
+.filtros{display:flex;gap:8px;margin-top:10px;overflow-x:auto}
+.filtro{font-family:var(--baloo);font-weight:800;font-size:15px;line-height:1;min-height:40px;padding:6px 14px 2px;border-radius:999px;background:none;border:2px solid var(--borda);color:var(--texto-2);flex:none}
+.filtro[aria-pressed=true]{background:#BAFC0024;border-color:var(--lima);color:var(--texto)}
+.cel .lista-info{font-size:14px;margin:8px 0 2px}
 .lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .musica{display:flex;align-items:center;gap:10px;min-height:60px;border-bottom:2px solid var(--fundo-2)}
 .musica-texto{flex:1;min-width:0;display:flex;flex-direction:column}
