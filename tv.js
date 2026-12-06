@@ -58,19 +58,7 @@
     return el;
   }
 
-  // --- mascote tímido (SVG próprio, não é a arte original) ---
-  const MASCOTE = `
-  <svg class="mascote tv-mascote" viewBox="0 0 200 300" role="img" aria-label="Mascote tímido segurando o microfone">
-    <ellipse cx="100" cy="285" rx="60" ry="9" fill="#000" opacity=".35"/>
-    <rect x="52" y="110" width="96" height="150" rx="44" fill="#BAFC00"/>
-    <path d="M52 150h96v26H52z" fill="#0231CC"/>
-    <circle cx="100" cy="92" r="52" fill="#FFFFFF"/>
-    <circle cx="82" cy="88" r="7" fill="#0231CC"/><circle cx="118" cy="88" r="7" fill="#0231CC"/>
-    <circle cx="70" cy="106" r="9" fill="#BAFC00" opacity=".9"/><circle cx="130" cy="106" r="9" fill="#BAFC00" opacity=".9"/>
-    <path d="M88 112q12 8 24 0" stroke="#0231CC" stroke-width="4" fill="none" stroke-linecap="round"/>
-    <rect x="132" y="150" width="12" height="46" rx="6" fill="#0231CC" transform="rotate(18 138 173)"/>
-    <circle cx="146" cy="146" r="12" fill="#FFFFFF" transform="rotate(18 138 173)"/>
-  </svg>`;
+  // mascote: poses em mascote.js (window.mascote)
 
   const logo = `<div class="tv-logo"><div class="logo"><span class="logo-nome">KaraoTIC</span><span class="logo-balao">Bora cantar!</span></div></div>`;
 
@@ -183,7 +171,7 @@
   // --- telas ---
   function telaPorta() {
     return `<section class="tv-tela">${logo}
-      <div class="tv-centro">${MASCOTE}
+      <div class="tv-centro">${mascote('espera', 'tv-mascote')}
         <div class="tv-pilha">
           <h1 class="tv-grande">Microfone ligado.<br>Aperta o <em>OK</em>!</h1>
           <p class="tv-medio">Prometo não desafinar sozinho 🎶</p>
@@ -225,7 +213,7 @@
         <div class="tv-contagem"><span class="tv-contagem-num" id="num">${seg}</span><span class="tv-contagem-barra"><i id="barra" style="width:${pct}%"></i></span></div>
       </div>
       <div class="tv-entrada">
-        <div class="tv-entrada-par">${qr(urlEntrar(c.sala), 250, "QR para entrar na festa")}${MASCOTE.replace('tv-mascote','tv-mascote-entrada')}</div>
+        <div class="tv-entrada-par">${qr(urlEntrar(c.sala), 250, "QR para entrar na festa")}${mascote('vez', 'tv-mascote-entrada')}</div>
         <span class="tv-entrada-rot">Quer cantar também? Escaneia aqui</span>
       </div>
     </div><button class="tv-canto" id="menu" type="button">OK · Menu</button></section>`;
@@ -346,7 +334,7 @@
       return;
     }
     // o vídeo não pôde tocar (bloqueado para incorporar, sem rede...): pula para a próxima
-    mostrar(`<section class="tv-tela tv-revela"><div class="tv-centro"><div class="tv-pilha">
+    mostrar(`<section class="tv-tela tv-revela"><div class="tv-centro">${mascote('erro', 'tv-mascote')}<div class="tv-pilha">
         <div class="tv-nota-quem"><em>${c.apelido}</em>, esse vídeo não pôde tocar aqui</div>
         <p class="tv-nota-frase">Vamos para a próxima música 🎶</p></div></div></section>`);
     postPalco(i, 'nota', null);
@@ -395,7 +383,7 @@
         <div class="tv-sacola-emojis" aria-hidden="true">${EMOJIS.join('')}</div>
         <div class="tv-sacola-conta"><b id="cont">0</b> emojis</div>
       </div>
-      ${MASCOTE.replace('tv-mascote', 'tv-mascote tv-sacola-heroi')}
+      ${mascote('espera', 'tv-mascote tv-sacola-heroi')}
       <div class="tv-termo" aria-hidden="true"><div class="tv-termo-tubo"><i id="tubo" style="height:30px"></i></div><div class="tv-termo-bulbo"></div>${marcas}</div>
     </section>`);
     timer = setInterval(() => {
@@ -410,7 +398,7 @@
       clearInterval(timer);
       const T2 = 5000, t1 = Date.now();
       mostrar(`<section class="tv-tela"><div class="tv-centro">
-        ${MASCOTE.replace('tv-mascote', 'tv-mascote tv-treme')}
+        ${mascote('vez', 'tv-mascote tv-treme')}
         <div class="tv-pilha">
           <span class="foto foto-sem tv-foto" style="width:96px;height:96px;font-size:48px" aria-hidden="true">${r.apelido[0].toUpperCase()}</span>
           <div class="tv-nota-quem">E a nota de <em>${r.apelido}</em> é…</div>
@@ -429,7 +417,7 @@
       clearInterval(timer);
       mostrar(`<section class="tv-tela tv-revela">${r.nota >= 9 ? confete() : ''}
         <div class="tv-centro">
-          ${MASCOTE.replace('tv-mascote', 'tv-mascote tv-nota-heroi')}
+          ${mascote(r.nota !== null && r.nota >= 7.5 ? 'festa' : 'espera', 'tv-mascote tv-nota-heroi')}
           <div class="tv-pilha">
             ${r.nota === null
               ? `<div class="tv-nota-quem"><em>${r.apelido}</em> cantou!</div><p class="tv-nota-frase">Ninguém reagiu... a plateia tava de boca aberta 😮</p>`
@@ -454,7 +442,7 @@
     const ord = [...placar].sort((a, b) => b.nota - a.nota);
     const [p1, p2, p3] = ord;
     const deg = (y, d) => !y ? '' : `<div class="tv-degrau tv-degrau-${d}">
-        ${d === 1 ? MASCOTE.replace('tv-mascote', 'tv-mascote-podio') : ''}
+        ${d === 1 ? mascote('festa', 'tv-mascote-podio') : ''}
         <span class="tv-degrau-foto">${d === 1 ? '<span class="tv-foto-coroa">👑</span>' : ''}<span class="foto foto-sem tv-foto" style="width:${d === 1 ? 84 : 70}px;height:${d === 1 ? 84 : 70}px;font-size:${d === 1 ? 42 : 35}px">${y.apelido[0].toUpperCase()}</span></span>
         <span class="tv-degrau-nome">${y.apelido}</span><span class="tv-degrau-nota">${fmt(y.nota)}</span>
         <div class="tv-degrau-bloco">${d}</div></div>`;
