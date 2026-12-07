@@ -24,6 +24,8 @@ O código é o trecho depois de `v=` na URL (`youtube.com/watch?v=CODIGO11CHR`) 
 
 A TV usa o player sem cookies (`youtube-nocookie.com`), começa o vídeo no **OK · Começar a música** e vai para a nota quando o vídeo acaba. Se o dono do vídeo não permite incorporar em outros sites, ou se o vídeo não começa em 20 s, a TV avisa e passa para a próxima música. Prefira versões de karaokê ou clipes do canal oficial do artista, e confira se o vídeo abre fora do YouTube.
 
+Na vez de cada pessoa, a faixa de baixo da TV tem dois botões. **⏭ Próxima música** termina a música na hora e mostra a nota. **⏹ Encerrar** serve para quem desistiu: a vez acaba sem nota e passa para o próximo da fila. No controle remoto, as setas andam entre os botões. Enquanto a música toca nenhum botão fica selecionado, então um OK sem querer não para a música.
+
 ## Rodar localmente
 
 ```powershell
@@ -34,7 +36,7 @@ Abra `http://localhost:8765/`.
 
 ## Limitações
 
-- O catálogo tem 1.677 músicas fixas em `catalogo.js`, sem repetidas, com vídeos dos canais [Karaokê Melhor Do Brasil](https://www.youtube.com/@KaraokeMelhorDoBrasil), [Singer! Karaokê](https://www.youtube.com/@singerkaraoke), [RapOke](https://www.youtube.com/@RapOke), [Sing King](https://www.youtube.com/@singkingkaraoke) e [Musisi Karaoke](https://www.youtube.com/@MusisiKaraoke). Músicas novas dos canais precisam ser acrescentadas à mão.
+- O catálogo tem 2.765 músicas fixas em `catalogo.js`, sem repetidas, com vídeos dos canais [Karaokê Melhor Do Brasil](https://www.youtube.com/@KaraokeMelhorDoBrasil), [Singer! Karaokê](https://www.youtube.com/@singerkaraoke), [RapOke](https://www.youtube.com/@RapOke), [Sing King](https://www.youtube.com/@singkingkaraoke), [Musisi Karaoke](https://www.youtube.com/@MusisiKaraoke) e [Let's Sing Karaoke](https://www.youtube.com/@letsingkaraoke). Músicas novas dos canais precisam ser acrescentadas à mão.
 - O Sing King não deixa a maioria dos vídeos tocar fora do YouTube. Por isso só entraram 48 músicas dele.
 - No celular, a lista mostra no máximo 50 músicas por vez. Para achar uma música, use a busca.
 - Os vídeos precisam de internet na TV.

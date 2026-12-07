@@ -242,12 +242,37 @@
     }, 1000);
   }
 
+  // botões do palco: "Próxima música" termina agora e vai para a nota; "Encerrar" é para quem desistiu (sem nota)
+  const acoes = tocando => `<span class="tv-acoes">${tocando ? '<button class="tv-acao" id="proxima" type="button">⏭ Próxima música</button>' : ''}<button class="tv-acao" id="encerrar" type="button">⏹ Encerrar</button></span>`;
+  function ligarAcoes(c, sala, i) {
+    const p = document.getElementById('proxima'), e = document.getElementById('encerrar');
+    if (p) p.addEventListener('click', () => pararMusica(c, sala, i, true));
+    if (e) e.addEventListener('click', () => pararMusica(c, sala, i, false));
+  }
+  function pararMusica(c, sala, i, comNota) {
+    clearInterval(timer); clearTimeout(timer);
+    if (videoAtivo) { clearTimeout(videoAtivo.vigia); videoAtivo.frame.remove(); videoAtivo = null; }
+    if (comNota) {
+      const r = online ? resultado(c.apelido) : sorteio(c.apelido);
+      reacoesAtual = null;
+      fimDaNota(sala, i, r);
+      return;
+    }
+    reacoesAtual = null;
+    mostrar(`<section class="tv-tela tv-revela"><div class="tv-centro">${mascote('espera', 'tv-mascote')}<div class="tv-pilha">
+        <div class="tv-nota-quem"><em>${c.apelido}</em> encerrou a vez</div>
+        <p class="tv-nota-frase">Tudo bem, fica pra próxima! 🎤</p></div></div></section>`);
+    postPalco(i, 'nota', null);
+    proximo = i + 1;
+    timer = setTimeout(() => (FILA[i + 1] ? vez(sala, i + 1) : podio(sala)), 4000);
+  }
+
   // tela do palco: vídeo (832x468) + coluna lateral (128px) + faixa inferior (72px)
   function telaPalco(c, i, tocando) {
     const prox = [1, 2].map(k => FILA[i + k]).filter(Boolean).map(m => m.apelido);
     const faixa = tocando
-      ? `🎤 <em>${c.apelido}</em> <span class="mut">· ${c.titulo}</span>`
-      : `<button class="tv-botao tv-botao-faixa" id="comecar" type="button">OK · Começar a música</button><em>${c.apelido}</em> <span class="mut">· ${c.titulo}</span>`;
+      ? `<span class="tv-faixa-txt">🎤 <em>${c.apelido}</em> <span class="mut">· ${c.titulo}</span></span>${acoes(true)}`
+      : `<button class="tv-botao tv-botao-faixa" id="comecar" type="button">OK · Começar a música</button><span class="tv-faixa-txt"><em>${c.apelido}</em> <span class="mut">· ${c.titulo}</span></span>${acoes(false)}`;
     return `<section class="tv-tela">
       <div class="tv-video" id="video" aria-label="Vídeo da música (simulado)">
         <div class="tv-video-cena"><div class="eq" aria-hidden="true">${'<i></i>'.repeat(9)}</div>
@@ -271,12 +296,14 @@
     const c = { ...FILA[i], sala };
     postPalco(i, 'palco');
     mostrar(telaPalco(c, i, false));
+    ligarAcoes(c, sala, i);
     const bt = document.getElementById('comecar');
     bt.focus();
     bt.addEventListener('click', () => {
       reacoesAtual = {};
       postPalco(i, 'cantando');
       mostrar(telaPalco(c, i, true));
+      ligarAcoes(c, sala, i);   // sem foco nos botões: um OK sem querer não para a música
       document.getElementById('video').classList.add('tocando');
       if (c.video) { tocarVideo(c, sala, i); return; }   // com vídeo, o fim vem do player
       const DUR = 20; let t = 0;
@@ -479,6 +506,17 @@
     });
     tentar();
   }
+
+  // controle remoto: as setas andam entre os botões da tela (se nenhum está selecionado, vai para o primeiro)
+  document.addEventListener('keydown', e => {
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+    const bs = [...palco.querySelectorAll('button')];
+    if (!bs.length) return;
+    const k = bs.indexOf(document.activeElement);
+    const passo = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1;
+    (k < 0 ? bs[0] : bs[(k + passo + bs.length) % bs.length]).focus();
+    e.preventDefault();
+  });
 
   function porta() {
     clearInterval(timer); clearTimeout(timer);
