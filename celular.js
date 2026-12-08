@@ -21,28 +21,56 @@
   const cab = () => `<header class="cel-cab"><div class="logo"><span class="logo-nome">KaraoTIC</span><span class="logo-balao">Bora cantar!</span></div>
     <span class="cel-festa">${sala ? 'Festa ' + esc(sala) : ''}</span></header>`;
 
-  // ---------- conexão direta com a TV (PeerJS) ----------
+  // ---------- conexão com a TV: direta (PeerJS) e, se não abrir, pela ponte (ponte.js) ----------
   const PREFIXO = 'karaotic-';
   let peer = null, conn = null, seq = 0, religando = false;
   const pendentes = new Map();
+  function soltar() {
+    const c = conn, p = peer;
+    conn = null; peer = null;
+    if (c) c.close();
+    if (p) p.destroy();
+  }
   function ligar(codigo) {
     return new Promise((ok, falha) => {
-      if (typeof Peer !== 'function') return falha({ codigo: 'sem-conexao' });
-      if (peer) peer.destroy();
+      soltar();
+      let feito = false, ponte = null, sinalizou = false, semSala = false, espera = null;
+      const abriu = c => { feito = true; clearTimeout(espera); conn = c; ok(); };
+      function usarPonte() {
+        if (feito || ponte) return;
+        clearTimeout(espera);
+        ponte = Ponte.celular(codigo, receber, c => { if (conn === c) caiu(); });
+        ponte.promessa.then(c => {
+          if (feito) return c.close();
+          if (peer) { const p = peer; peer = null; p.destroy(); }
+          abriu(c);
+        }, e => {
+          if (feito) return;
+          feito = true; soltar();
+          // se a sinalização achou a TV, o código está certo: o problema é de conexão
+          falha({ codigo: semSala ? 'sala-nao-existe' : sinalizou ? 'sem-conexao' : e.codigo });
+        });
+      }
+      if (typeof Peer !== 'function') return usarPonte();
+      espera = setTimeout(usarPonte, 4000);       // a ligação direta tem esse prazo antes da ponte
       const p = new Peer();
       peer = p;
-      let feito = false;
-      const fim = (f, v) => { if (!feito) { feito = true; clearTimeout(limite); f(v); } };
-      const limite = setTimeout(() => fim(falha, { codigo: 'sem-conexao' }), 15000);
       p.on('open', () => {
+        sinalizou = true;
         const c = p.connect(PREFIXO + codigo, { reliable: true });
-        c.on('open', () => { conn = c; fim(ok); });
-        c.on('data', receber);
+        c.on('open', () => {
+          if (feito) return c.close();
+          if (ponte) ponte.cancelar();
+          abriu(c);
+        });
+        c.on('data', m => { if (conn === c) receber(m); });
         c.on('close', () => { if (conn === c) caiu(); });
       });
       p.on('error', e => {
-        if (!feito) fim(falha, { codigo: e.type === 'peer-unavailable' ? 'sala-nao-existe' : 'sem-conexao' });
-        else if (e.type === 'peer-unavailable' || e.type === 'network') caiu();
+        if (peer !== p) return;
+        if (e.type === 'peer-unavailable') semSala = true;
+        if (!feito) usarPonte();
+        else if (conn && (e.type === 'peer-unavailable' || e.type === 'network')) caiu();
       });
     });
   }
@@ -77,7 +105,7 @@
       });
     tentar(0);
   }
-  const MSG = { 'sala-nao-existe': 'Não achei essa festa. Confere o código na TV.', 'apelido-curto': 'Apelido com pelo menos 2 letras.', 'ja-na-fila': 'Essa música já está na fila.', falha: 'Algo deu errado. Tenta de novo.', 'sem-conexao': 'Não consegui falar com a TV. Ela está ligada nessa festa?' };
+  const MSG = { 'sala-nao-existe': 'Não achei essa festa. Confere o código na TV.', 'apelido-curto': 'Apelido com pelo menos 2 letras.', 'ja-na-fila': 'Essa música já está na fila.', falha: 'Algo deu errado. Tenta de novo.', 'sem-conexao': 'Não consegui falar com a TV. Confira a internet do celular e se a festa está aberta na TV.' };
 
   // ---------- entrada ----------
   function telaEntrar(erro = '') {
@@ -96,6 +124,8 @@
       e.preventDefault();
       sala = document.getElementById('c').value.trim().toUpperCase();
       apelido = document.getElementById('a').value.trim();
+      const botao = f.querySelector('button');
+      botao.disabled = true; botao.textContent = 'Conectando…';
       try {
         await ligar(sala);
         await pedir('entrar', { apelido });

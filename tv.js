@@ -1,4 +1,4 @@
-// KaraoTIC · TV. A TV guarda o estado da festa; celulares conectam direto nela (PeerJS).
+// KaraoTIC · TV. A TV guarda o estado da festa; celulares conectam direto nela (PeerJS) ou pela ponte (ponte.js).
 // Fluxo observado: "porta" (OK) -> "Quem vai comandar a festa?" (QR + código).
 (function () {
   const app = document.getElementById('app');
@@ -62,14 +62,14 @@
 
   const logo = `<div class="tv-logo"><div class="logo"><span class="logo-nome">KaraoTIC</span><span class="logo-balao">Bora cantar!</span></div></div>`;
 
-  // --- ligação com os celulares (P2P via PeerJS; a TV guarda o estado da festa) ---
+  // --- ligação com os celulares (direta via PeerJS, com a ponte de reserva; a TV guarda o estado da festa) ---
   const PREFIXO = 'karaotic-';
   const FILA = [];            // fila viva: [{apelido,titulo,artista}] (só cresce)
   let pessoas = [], online = false, onEstado = null, salaAtual = '', proximo = 0;
   let linkCelular = new URL('celular.html', location.href).href;
   let reacoesAtual = null;    // contagem de emojis durante a música
   const PESO = { '🙉': 0.1, '😂': 0.6, '🙂': 0.55, '👏': 0.85, '❤️': 1 };
-  let peer = null, palcoEstado = { atual: null, fase: 'espera', nota: null };
+  let peer = null, ponte = null, palcoEstado = { atual: null, fase: 'espera', nota: null };
   const conexoes = new Set();
   const limpa = (v, n) => String(v ?? '').replace(/[\u0000-\u001f<>&"]/g, '').trim().slice(0, n);
   const estadoAtual = () => ({ pessoas, fila: FILA, ...palcoEstado });
@@ -80,15 +80,27 @@
   const postPalco = (atual, fase, nota) => { palcoEstado = { atual, fase, nota: nota ?? null }; emitirEstado(); };
   function fecharSala() {
     if (peer) peer.destroy();
-    peer = null; conexoes.clear(); online = false; onEstado = null;
+    if (ponte) ponte.fechar();
+    peer = null; ponte = null; conexoes.clear(); online = false; onEstado = null;
     FILA.length = 0; pessoas = []; proximo = 0; palcoEstado = { atual: null, fase: 'espera', nota: null };
   }
   function novoCodigo() {
     const letras = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     return Array.from({ length: 4 }, () => letras[Math.floor(Math.random() * letras.length)]).join('');
   }
+  // abre os dois caminhos com o mesmo código: o direto e a ponte (para celulares que não alcançam a TV)
+  async function abrirSala() {
+    let codigo = null;
+    try { codigo = await abrirDireta(); } catch { /* sem o caminho direto, tenta só a ponte */ }
+    const daPonte = codigo || novoCodigo();
+    ponte = Ponte.tv(daPonte, receber);
+    if (codigo) { ponte.pronta.catch(() => {}); return codigo; }
+    try { await ponte.pronta; } catch (e) { ponte.fechar(); ponte = null; throw e; }
+    salaAtual = daPonte; online = true;
+    return daPonte;
+  }
   // registra a TV no servidor de sinalização com o id "karaotic-<código>"
-  function abrirSala() {
+  function abrirDireta() {
     return new Promise((ok, falha) => {
       if (typeof Peer !== 'function') return falha(new Error('sem PeerJS'));
       const tentar = n => {
