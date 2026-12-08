@@ -1,9 +1,10 @@
 // Catálogo do KaraoTIC: [título, artista, códigoDoVídeo, 1 = internacional].
 // Fontes (YouTube): Karaokê Melhor Do Brasil (@KaraokeMelhorDoBrasil), Singer! Karaokê (@singerkaraoke),
-// RapOke (@RapOke), Sing King (@singkingkaraoke), Musisi Karaoke (@MusisiKaraoke) e Let's Sing Karaoke (@letsingkaraoke). Listas coletadas em 2026-12-06, sem músicas repetidas
-// (mesmo título e artista) e só com vídeos que podem tocar incorporados.
+// RapOke (@RapOke), Sing King (@singkingkaraoke), Musisi Karaoke (@MusisiKaraoke) e Let's Sing Karaoke (@letsingkaraoke). Listas coletadas em 2026-12-06 (Let's Sing revisto em 2026-12-08), sem músicas repetidas
+// (mesmo nome de música; participação diferente numa série, como Lud Session, é outra música) e só com vídeos que podem tocar incorporados.
 // Não use & < > " em título ou artista (a TV apaga esses caracteres); escreva "e" no lugar de "&".
 window.CATALOGO = [
+  [":( (Nota de Voz 8)","Jão","sdIkrdNXe1w"],
   ["...Baby One More Time","Britney Spears","bW827dQikSA",1],
   ["'SWIM'","BTS","Moe-nRyGGGU",1],
   ["(It Goes Like) Nanana","Peggy Gou","6s6iROl2-yc",1],
@@ -204,6 +205,7 @@ window.CATALOGO = [
   ["Amor Perfeito","Babado Novo","8wsm-FlsDdE"],
   ["Amor Pirata","Jão","eoLSj7EAlzU"],
   ["Amor Que Dói","Simone e Simaria","8IsLmK_PGFo"],
+  ["Amor Super-Herói","Claudia Leitte","lQxJ9memk4Y"],
   ["Amor, Amor","Wanessa Camargo","wQgArZH3dRQ"],
   ["Amor, Que Pena!","Luísa Sonza","rniajv2VtQg"],
   ["Ana Maria","Luísa Sonza, Duda Beat","V7TP-rhTBrM"],
@@ -213,6 +215,7 @@ window.CATALOGO = [
   ["Angel Baby","Troye Sivan","pRaBrKlPMlU",1],
   ["Angels Like You","Miley Cyrus","J7gfM5o1DOM",1],
   ["Animals","Maroon 5","OA4dcR-Q__c",1],
+  ["Anjo","Marina Sena","N42J0ZWKucs"],
   ["Anjo","Melody","UPTOTafcNdc"],
   ["Anjos","Venere Vai Venus","gqk861sRBLg"],
   ["Anoz Luz","Matuê","Icm2UR51oOw"],
@@ -1325,6 +1328,7 @@ window.CATALOGO = [
   ["Let It Be","The Beatles","05Al9koRphE",1],
   ["Let It Be Me","The Everly Brothers","DML7SdkO5ZQ",1],
   ["Let It Go","FROZEN Idina Menzel","CSmaRJ5O9nQ",1],
+  ["Let It Snow!","Dean Martin","nyNH6r0NCNM",1],
   ["Let Me Down Slowly","Alec Benjamin","uiwxt90YhS8",1],
   ["Let Somebody Go","Coldplay, Selena Gomez","CaJW5nDZ7Ek",1],
   ["Let's Go 4","DJ GBR, MC Davi, MC Don Juan, MC Kadu, MC PH, MC Ryan SP, TrapLaudo","ocB7cVw0ik8"],
@@ -1404,6 +1408,7 @@ window.CATALOGO = [
   ["Lua","Nilson Neto","b6W1jAkcHQc"],
   ["Lua Cheia","Marina Sena","9Pj22-7YGQI"],
   ["Lua de Cristal","Xuxa","m-pQPqCon0g"],
+  ["Lud Session","Ludmilla, Gloria Groove","6UIDwCvL9-4"],
   ["Lud Session","Ludmilla, Luísa Sonza","zVsLrtUFeOw"],
   ["Lud Session #1","Ludmilla, Xamã","PEYr-LBqzQY"],
   ["Lud Session #4","Ludmilla, Iza","Ed__j4QF5Ak"],
@@ -1912,6 +1917,7 @@ window.CATALOGO = [
   ["Perfect","Ed Sheeran","5QBn1B-6cPc",1],
   ["Perfect","P!nk","58SjNK1f_l0",1],
   ["Perfect","Simple Plan","VxdQ1NxjOYM",1],
+  ["Perfect Duet","Ed Sheeran, Beyoncé","b9MQ76OUu_Y",1],
   ["Perfect Illusion","Lady Gaga","neZBBVWpctQ",1],
   ["Perfeito Pra Ficar Sozinho","Murilo Huff, Maiara e Maraisa","R5p3nVdmTI0"],
   ["Perna Bamba","Parangolé, Léo Santana","jkc8-M9V3iQ"],

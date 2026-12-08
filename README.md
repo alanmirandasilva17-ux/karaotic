@@ -41,7 +41,7 @@ Abra `http://localhost:8765/`.
 
 ## Limitações
 
-- O catálogo tem 2.765 músicas fixas em `catalogo.js`, sem repetidas, com vídeos dos canais [Karaokê Melhor Do Brasil](https://www.youtube.com/@KaraokeMelhorDoBrasil), [Singer! Karaokê](https://www.youtube.com/@singerkaraoke), [RapOke](https://www.youtube.com/@RapOke), [Sing King](https://www.youtube.com/@singkingkaraoke), [Musisi Karaoke](https://www.youtube.com/@MusisiKaraoke) e [Let's Sing Karaoke](https://www.youtube.com/@letsingkaraoke). Músicas novas dos canais precisam ser acrescentadas à mão.
+- O catálogo tem 2.771 músicas fixas em `catalogo.js`, sem repetidas, com vídeos dos canais [Karaokê Melhor Do Brasil](https://www.youtube.com/@KaraokeMelhorDoBrasil), [Singer! Karaokê](https://www.youtube.com/@singerkaraoke), [RapOke](https://www.youtube.com/@RapOke), [Sing King](https://www.youtube.com/@singkingkaraoke), [Musisi Karaoke](https://www.youtube.com/@MusisiKaraoke) e [Let's Sing Karaoke](https://www.youtube.com/@letsingkaraoke). Músicas novas dos canais precisam ser acrescentadas à mão.
 - O Sing King não deixa a maioria dos vídeos tocar fora do YouTube. Por isso só entraram 48 músicas dele.
 - No celular, a lista mostra no máximo 50 músicas por vez. Para achar uma música, use a busca.
 - Os vídeos precisam de internet na TV.
