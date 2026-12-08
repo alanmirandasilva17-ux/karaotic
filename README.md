@@ -27,7 +27,7 @@ O catálogo fica em `catalogo.js`. Cada música tem título, artista, o código 
 
 O código é o trecho depois de `v=` na URL (`youtube.com/watch?v=CODIGO11CHR`) ou depois de `youtu.be/`, sempre com 11 caracteres. Com `null`, a música toca no palco simulado.
 
-A TV usa o player sem cookies (`youtube-nocookie.com`), começa o vídeo no **OK · Começar a música** e vai para a nota quando o vídeo acaba. Se o dono do vídeo não permite incorporar em outros sites, ou se o vídeo não começa em 20 s, a TV avisa e passa para a próxima música. Prefira versões de karaokê ou clipes do canal oficial do artista, e confira se o vídeo abre fora do YouTube.
+A TV usa o player sem cookies (`youtube-nocookie.com`), começa o vídeo no **OK · Começar a música** e vai para a nota quando o vídeo acaba. Se o dono do vídeo não permite incorporar em outros sites, ou se nada começa a rodar em 20 s, a TV avisa e passa para a próxima música. Se o YouTube passar um anúncio antes, a TV espera ele terminar. Prefira versões de karaokê ou clipes do canal oficial do artista, e confira se o vídeo abre fora do YouTube.
 
 Na vez de cada pessoa, a faixa de baixo da TV tem dois botões. **⏭ Próxima música** termina a música na hora e mostra a nota. **⏹ Encerrar** serve para quem desistiu: a vez acaba sem nota e passa para o próximo da fila. No controle remoto, as setas andam entre os botões. Enquanto a música toca nenhum botão fica selecionado, então um OK sem querer não para a música.
 

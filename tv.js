@@ -340,7 +340,8 @@
     if (!d || typeof d !== 'object') return;
     if (d.event === 'onError') return v.falhou();
     const estado = d.event === 'onStateChange' ? d.info : d.info && d.info.playerState;
-    if (estado === 1) clearTimeout(v.vigia);
+    // durante um anúncio o estado fica -1 (não começou), mas o tempo já anda: não é falha, espere
+    if (estado === 1 || (d.info && d.info.currentTime > 0)) clearTimeout(v.vigia);
     if (estado === 0) v.terminou();
   }
   window.addEventListener('message', ouvirVideo);
@@ -357,7 +358,7 @@
     const v = { frame, vigia: null, falhou: null, terminou: null };
     v.falhou = () => acabaVideo(v, sala, i, c, false);
     v.terminou = () => acabaVideo(v, sala, i, c, true);
-    v.vigia = setTimeout(v.falhou, 20000);   // não começou a tocar em 20 s: pula
+    v.vigia = setTimeout(v.falhou, 20000);   // nada andou em 20 s (nem anúncio): pula
     videoAtivo = v;
     area.classList.add('com-video');
     area.appendChild(frame);
