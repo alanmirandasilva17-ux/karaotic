@@ -69,7 +69,7 @@
   let linkCelular = new URL('celular.html', location.href).href;
   let reacoesAtual = null;    // contagem de emojis durante a música
   const PESO = { '🙉': 0.1, '😂': 0.6, '🙂': 0.55, '👏': 0.85, '❤️': 1 };
-  let peer = null, ponte = null, palcoEstado = { atual: null, fase: 'espera', nota: null };
+  let peer = null, ponte = null, semPonte = false, palcoEstado = { atual: null, fase: 'espera', nota: null };
   const conexoes = new Set();
   const limpa = (v, n) => String(v ?? '').replace(/[\u0000-\u001f<>&"]/g, '').trim().slice(0, n);
   const estadoAtual = () => ({ pessoas, fila: FILA, ...palcoEstado });
@@ -81,7 +81,7 @@
   function fecharSala() {
     if (peer) peer.destroy();
     if (ponte) ponte.fechar();
-    peer = null; ponte = null; conexoes.clear(); online = false; onEstado = null;
+    peer = null; ponte = null; semPonte = false; conexoes.clear(); online = false; onEstado = null;
     FILA.length = 0; pessoas = []; proximo = 0; palcoEstado = { atual: null, fase: 'espera', nota: null };
   }
   function novoCodigo() {
@@ -94,7 +94,15 @@
     try { codigo = await abrirDireta(); } catch { /* sem o caminho direto, tenta só a ponte */ }
     const daPonte = codigo || novoCodigo();
     ponte = Ponte.tv(daPonte, receber);
-    if (codigo) { ponte.pronta.catch(() => {}); return codigo; }
+    if (codigo) {
+      const minha = ponte;
+      minha.pronta.catch(() => {   // sem a ponte, só entra quem consegue a ligação direta: avisa na tela
+        if (ponte !== minha) return;
+        semPonte = true;
+        const el = document.getElementById('info'); if (el) el.textContent = infoTxt();
+      });
+      return codigo;
+    }
     try { await ponte.pronta; } catch (e) { ponte.fechar(); ponte = null; throw e; }
     salaAtual = daPonte; online = true;
     return daPonte;
@@ -195,7 +203,7 @@
   }
   function infoTxt() {
     const p = pessoas.length, f = FILA.length - proximo;
-    return online ? `${p} ${p === 1 ? 'pessoa' : 'pessoas'} na festa · ${f > 0 ? f + ' na fila' : 'esperando a primeira música'}` : 'Modo sem celulares (sem conexão)';
+    return online ? `${p} ${p === 1 ? 'pessoa' : 'pessoas'} na festa · ${f > 0 ? f + ' na fila' : 'esperando a primeira música'}${semPonte ? ' · ⚠ a rede desta TV bloqueia a ponte: celulares de outra rede podem não entrar' : ''}` : 'Modo sem celulares (sem conexão)';
   }
   function telaCodigo(codigo) {
     return `<section class="tv-tela">${logo}

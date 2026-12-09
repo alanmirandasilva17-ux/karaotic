@@ -10,7 +10,7 @@ Karaokê de festa: a **TV** é o palco e cada convidado usa o **celular** como c
 Site 100% estático. A TV guarda o estado da festa (pessoas, fila, nota) e cada celular se conecta a ela por um de dois caminhos. **Não é preciso estar na mesma rede**: TV e celular só precisam de internet.
 
 1. **Direto** (WebRTC, via [PeerJS](https://peerjs.com/)): é o primeiro a ser tentado. O servidor público do PeerJS só ajuda os aparelhos a se encontrarem.
-2. **Ponte** (`ponte.js`): se a ligação direta não abrir em 4 segundos, as mensagens passam por servidores públicos gratuitos de MQTT ([EMQX](https://www.emqx.com/en/mqtt/public-mqtt5-broker) e [HiveMQ](https://www.hivemq.com/mqtt/public-mqtt-broker/)).
+2. **Ponte** (`ponte.js`): se a ligação direta não abrir em 4 segundos, as mensagens passam por servidores públicos gratuitos de MQTT ([EMQX](https://www.emqx.com/en/mqtt/public-mqtt5-broker) e [HiveMQ](https://www.hivemq.com/mqtt/public-mqtt-broker/), nas portas 8084 e 8884, e [shiftr.io](https://www.shiftr.io/try), na porta 443, a mesma dos sites).
 
 Pela ponte, apelidos, pedidos de música e reações passam por esses servidores, cifrados com uma chave tirada do código da festa. O código tem só 4 caracteres: a cifra afasta curiosos, mas não resiste a alguém decidido a quebrá-la. Não use dados pessoais como apelido.
 
@@ -46,7 +46,7 @@ Abra `http://localhost:8765/`.
 - No celular, a lista mostra no máximo 50 músicas por vez. Para achar uma música, use a busca.
 - Os vídeos precisam de internet na TV.
 - Recarregar a TV encerra a festa (novo código).
-- A ponte depende de servidores públicos de terceiros, sem garantia de ficarem no ar. Redes que bloqueiam as portas 8084 e 8884 (algumas redes de empresa e escola) não conseguem usá-la.
+- A ponte depende de servidores públicos de terceiros, sem garantia de ficarem no ar. Se a rede da TV bloquear todos eles, a tela do código avisa que celulares de outra rede podem não entrar.
 - Pela ponte, o celular leva cerca de 1 minuto para perceber que a TV foi fechada.
 
 Bibliotecas incluídas: veja `LICENCAS-TERCEIROS.md`.

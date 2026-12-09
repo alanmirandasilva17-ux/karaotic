@@ -2,7 +2,8 @@
 // As mensagens passam por um servidor público de MQTT, cifradas com uma chave tirada do código da festa.
 // Usado pelas duas páginas. Cada ligação imita a do PeerJS: { open, send(obj), close() }.
 (function () {
-  const Ponte = { servidores: ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'] };
+  // shiftr.io usa a porta 443 (a mesma dos sites): passa em redes que bloqueiam as portas 8084 e 8884
+  const Ponte = { servidores: ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', { url: 'wss://public.cloud.shiftr.io', usuario: 'public', senha: 'public' }] };
   const txt = new TextEncoder(), dec = new TextDecoder();
   const hex = bytes => Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
   const sorteia = () => hex(crypto.getRandomValues(new Uint8Array(8)));
@@ -39,7 +40,8 @@
     return junta([tipo], tam, corpo);
   }
   // abre o servidor e assina o tópico; chama pronto() quando já dá para publicar e receber
-  function mqtt(url, topico, { pronto, mensagem, fim }) {
+  function mqtt(servidor, topico, { pronto, mensagem, fim }) {
+    const { url, usuario, senha } = typeof servidor === 'string' ? { url: servidor } : servidor;
     let ws, resto = new Uint8Array(0), batida = null, acabou = false;
     const encerra = () => {
       if (acabou) return;
@@ -81,7 +83,8 @@
     try {
       ws = new WebSocket(url, 'mqtt');
       ws.binaryType = 'arraybuffer';
-      ws.onopen = () => manda(pacote(0x10, junta(campo('MQTT'), [4, 2, 0, 60], campo('ktic' + sorteia()))));
+      const login = usuario ? [campo(usuario), campo(senha)] : [];
+      ws.onopen = () => manda(pacote(0x10, junta(campo('MQTT'), [4, usuario ? 0xc2 : 2, 0, 60], campo('ktic' + sorteia()), ...login)));
       ws.onmessage = e => le(new Uint8Array(e.data));
       ws.onclose = ws.onerror = encerra;
     } catch { setTimeout(encerra, 0); }
