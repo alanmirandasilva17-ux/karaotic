@@ -1,6 +1,6 @@
 // Catálogo do KaraoTIC: [título, artista, códigoDoVídeo, 1 = internacional].
 // Fontes (YouTube): Karaokê Melhor Do Brasil (@KaraokeMelhorDoBrasil), Singer! Karaokê (@singerkaraoke),
-// RapOke (@RapOke), Sing King (@singkingkaraoke), Musisi Karaoke (@MusisiKaraoke) e Let's Sing Karaoke (@letsingkaraoke). Listas coletadas em 2026-12-06 (Let's Sing revisto em 2026-12-08), sem músicas repetidas
+// RapOke (@RapOke), Sing King (@singkingkaraoke), Musisi Karaoke (@MusisiKaraoke) e Let's Sing Karaoke (@letsingkaraoke), mais vídeos avulsos pedidos pelo dono do site. Listas coletadas em 2026-12-06 (Let's Sing revisto em 2026-12-08), sem músicas repetidas
 // (mesmo nome de música; participação diferente numa série, como Lud Session, é outra música) e só com vídeos que podem tocar incorporados.
 // Não use & < > " em título ou artista (a TV apaga esses caracteres); escreva "e" no lugar de "&".
 window.CATALOGO = [
@@ -116,6 +116,7 @@ window.CATALOGO = [
   ["Adorei","Grupo Menos É Mais","zRyjCkvRJKU"],
   ["Afrodite","Delacruz, IZA","6C5zSf-I05g"],
   ["Again","Fetty Wap","TPmfk0r4qcM",1],
+  ["Agora Estou Sofrendo","Calcinha Preta, Gusttavo Lima","MDUbisohV9M"],
   ["Agora Estou Sofrendo","Raquel dos Teclados","NhAHSiFWIQM"],
   ["Agora Só Falta Você","Pitty","3zsMwgQgus4"],
   ["Agora Somos Ex","Nenho Falando de Amor","7rtn_DWsqS0"],
@@ -218,6 +219,7 @@ window.CATALOGO = [
   ["Anjo","Marina Sena","N42J0ZWKucs"],
   ["Anjo","Melody","UPTOTafcNdc"],
   ["Anjos","Venere Vai Venus","gqk861sRBLg"],
+  ["Anna Júlia","Los Hermanos","d_sQIBh01GQ"],
   ["Anoz Luz","Matuê","Icm2UR51oOw"],
   ["Antes de Ir","Romeu, Taty Pink","tAwJKfRwBDU"],
   ["Anunciação","Alceu Valença","CeOddUojR6w"],
@@ -590,6 +592,7 @@ window.CATALOGO = [
   ["Como Nossos Pais","Elis Regina","Dvk8zM8hmm8"],
   ["Como Posso Amar Assim?","Iza","u8_p9ZxK-98"],
   ["Como Um Rockstar","Rebeldes","BY6UetyjWcE"],
+  ["Como Vou Deixar Você","Calcinha Preta","DA1iUKr4sl0"],
   ["Complicado","Vitão, Anitta","fLDpnicuqDg"],
   ["Comunicação Falhou","Mari Fernandez, Nattan","pGQLxfID-mw"],
   ["Conexões de Máfia","Matuê, Rich the Kid","FTbT42bc-mE"],
@@ -1142,6 +1145,7 @@ window.CATALOGO = [
   ["Hey, Soul Sister","Train","QCbdPBr-Ddo",1],
   ["His Eye Is On The Sparrow","Jason Mraz","UMMBWEQbSBY",1],
   ["Hit Contagiante","Felipe Original, Kevin O Chris","xGvAklcF98I"],
+  ["Hoje à Noite","Calcinha Preta","H_Nz3og5XxE"],
   ["Hoje À Noite","Pabllo Vittar, Nattan","Rz6rFfmeeX8"],
   ["Hoje a Noite é Nossa","Larissa Manoela","xEPdmwftzfI"],
   ["Hoje Cedo","Emicida, Pitty","LrOAp8xMXd0"],
@@ -1429,6 +1433,7 @@ window.CATALOGO = [
   ["Made You Look","Meghan Trainor","x5tRozfF_b8",1],
   ["Mãe Solteira","J. Eskine, MC Davi, MC G15, DG e Batidão Stronda","-HSWExSymx8"],
   ["Mãe Solteira","Naiara Azevedo","f42vJKyd1X8"],
+  ["Mágica","Calcinha Preta","jOQsunXHQtU"],
   ["Mágica","Hugo e Guilherme","jFngSoL54iU"],
   ["Mais um Vôo","Teto","53EbqblV1-k"],
   ["Make It Shine","Victorious","tZCdS913pcQ",1],
@@ -1454,6 +1459,7 @@ window.CATALOGO = [
   ["Man I Need","Olivia Dean","6MB0ERHYG2U",1],
   ["Man Of The Year","Lorde","ANICMLW3kDM",1],
   ["Man! I Feel Like a Woman","Shania Twain","EAtvonAj170",1],
+  ["Manchete dos Jornais","Calcinha Preta","h9Ey0Oyq_Y4"],
   ["Manchild","Sabrina Carpenter","1lDVKgvaiuI",1],
   ["Manda Áudio","Naiara Azevedo, Dilsinho","_5kUQu3L_Bw"],
   ["Manda Um Oi","Guilherme e Benuto, Simone Mendes","5HSgyDi2Qz0"],
